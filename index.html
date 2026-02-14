@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Kamonchanok ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Mali (ลายมือน่ารักๆ) -->
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Mali', cursive;
+            background-color: #ffe4e6;
+            background-image: radial-gradient(#fecdd3 15%, transparent 16%), radial-gradient(#fecdd3 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            min-height: 100vh;
+            overscroll-behavior: none;
+        }
+
+        .card-container {
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.4);
+            transition: all 0.5s ease;
+            margin-bottom: 50px;
+        }
+
+        .scratch-container {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            margin: 0 auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+            background-color: #fff;
+            touch-action: none; 
+        }
+
+        .hidden-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            filter: blur(15px); 
+            transition: filter 1.5s ease;
+        }
+
+        .hidden-image.clear {
+            filter: blur(0px);
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+        }
+
+        .message-content {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1s ease-in-out;
+            max-height: 0;
+            overflow: hidden;
+        }
+
+        .message-content.show {
+            opacity: 1;
+            transform: translateY(0);
+            max-height: 1000px;
+            margin-top: 20px;
+            padding-bottom: 20px;
+        }
+
+        .floating-heart {
+            position: fixed;
+            bottom: -50px;
+            color: #ff69b4;
+            animation: floatUp 4s linear forwards;
+            font-size: 24px;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+        }
+
+        .pulse-text {
+            animation: pulse-pink 2s infinite;
+        }
+
+        @keyframes pulse-pink {
+            0% { transform: scale(1); color: #ec4899; }
+            50% { transform: scale(1.05); color: #db2777; }
+            100% { transform: scale(1); color: #ec4899; }
+        }
+        /* Passcode Overlay Styles */
+        #passcodeOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 228, 230, 0.95);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            transition: opacity 0.5s ease-out;
+        }
+
+        .passcode-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(236, 72, 153, 0.3);
+            text-align: center;
+            border: 3px solid #f9a8d4;
+            max-width: 90%;
+            width: 350px;
+        }
+
+        .passcode-input {
+            font-family: 'Mali', cursive;
+            font-size: 24px;
+            letter-spacing: 5px;
+            text-align: center;
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #fbcfe8;
+            border-radius: 10px;
+            margin: 15px 0;
+            outline: none;
+            color: #db2777;
+        }
+
+        .passcode-input:focus {
+            border-color: #db2777;
+            box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.2);
+        }
+
+        .passcode-btn {
+            background-color: #db2777;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Mali', cursive;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .passcode-btn:hover {
+            background-color: #be185d;
+            transform: scale(1.05);
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start pt-8 text-gray-800">
+
+    <!-- Passcode Overlay -->
+    <div id="passcodeOverlay">
+        <div class="passcode-box">
+            <h2 class="text-2xl font-bold text-pink-600 mb-2">🔒 Locked for Kamonchanok</h2>
+            <p class="text-gray-500 mb-4">กรุณากรอกรหัส 6 หลักเพื่อเปิดดูความลับ</p>
+            
+            <input type="tel" id="passcodeInput" class="passcode-input" maxlength="6" placeholder="------" pattern="\d*">
+            
+            <p class="text-pink-400 text-sm mb-4">คำใบ้: 123456</p>
+            
+            <button onclick="checkPasscode()" class="passcode-btn">
+                ปลดล็อค ❤️
+            </button>
+            <p id="errorMsg" class="text-red-500 text-sm mt-2 hidden">รหัสผิดนะ ลองใหม่สิคะ!</p>
+        </div>
+    </div>
+
+    <div class="card-container bg-white/95 backdrop-blur-sm p-6 rounded-3xl w-11/12 max-w-md text-center border-4 border-pink-200 relative">
+        
+        <h1 class="text-3xl font-bold text-pink-500 mb-2">Happy Valentine's Day! 💕</h1>
+        <p id="instruction" class="text-gray-500 text-sm mb-4 pulse-text">ขูดให้ทั่วๆ เลยนะคะ...</p>
+
+        <div class="scratch-container border-4 border-pink-300">
+            <img src="https://imagelink.dccr.xyz/uploads/img_698f2f7e4988c.jpg" alt="Our Memory" class="hidden-image" id="secretImage" onerror="this.src='https://placehold.co/300x400/pink/white?text=Love+You';">
+            <canvas id="scratchCanvas"></canvas>
+        </div>
+
+        <div id="finalMessage" class="message-content">
+            <h2 class="text-3xl font-bold text-pink-600 mt-6">Happy Valentine's Day! นะคะที่รัก 🌹</h2>
+            <div class="bg-gradient-to-br from-pink-50 to-white p-6 rounded-xl mt-4 border border-pink-200 shadow-md">
+                <p class="text-xl text-gray-700 leading-relaxed font-semibold">
+                    ขอบคุณนะที่อยู่กันมากับเค้า
+                </p>
+                <div class="text-4xl font-bold text-pink-500 my-2">1 year 6 months ❤️</div>
+                <p class="text-lg text-gray-600 mt-2">
+                    เค้าจะอยู่กับหนูตลอดไปเลยนะ<br>รักมากๆ เลยนะคะคนเก่ง
+                </p>
+            </div>
+            <div class="mt-8 text-5xl animate-bounce">
+                💕 🐭 ✨
+            </div>
+            <p class="text-xs text-gray-300 mt-8">-- รักที่สุด --</p>
+        </div>
+
+    </div>
+
+    <div style="height: 50px;"></div>
+
+    <script>
+        const canvas = document.getElementById('scratchCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.querySelector('.scratch-container');
+        const imgElement = document.getElementById('secretImage');
+        const instruction = document.getElementById('instruction');
+        const finalMessage = document.getElementById('finalMessage');
+        
+        let isDrawing = false;
+        let isRevealed = false;
+        
+        const gridSize = 20; 
+        let grid = []; 
+        let rows, cols;
+        let scratchedCells = 0;
+        let totalCells = 0;
+
+        function initCanvas() {
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+            
+            rows = Math.ceil(canvas.height / gridSize);
+            cols = Math.ceil(canvas.width / gridSize);
+            totalCells = rows * cols;
+            grid = new Array(totalCells).fill(false); 
+
+            ctx.fillStyle = '#fce7f3'; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#fbcfe8'; 
+            for(let i=0; i<30; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const r = Math.random() * 30 + 10;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // สำคัญ! Reset Path หลังจากวาด Background เสร็จ เพื่อไม่ให้เชื่อมกับเส้นขูด
+            ctx.beginPath();
+
+            ctx.font = 'bold 24px Mali';
+            ctx.fillStyle = '#db2777';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('ขูดเบาๆ ให้ทั่วรูปนะคะ 💕', canvas.width / 2, canvas.height / 2);
+        }
+
+        // Helper หาตำแหน่งนิ้ว/เมาส์
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            if (e.type.includes('touch')) {
+                return {
+                    x: e.touches[0].clientX - rect.left,
+                    y: e.touches[0].clientY - rect.top
+                };
+            } else {
+                return {
+                    x: e.clientX - rect.left,
+                    y: e.clientY - rect.top
+                };
+            }
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            // แก้ไข: เริ่มต้น Path ใหม่ทุกครั้งที่แตะ เพื่อป้องกันเส้นลากเอง
+            ctx.beginPath();
+            const {x, y} = getPos(e);
+            ctx.moveTo(x, y);
+            
+            draw(e);
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.beginPath(); // ตัดเส้นเมื่อปล่อยมือ
+            checkProgress();
+        }
+
+        function draw(e) {
+            if (!isDrawing || isRevealed) return;
+            if(e.cancelable) e.preventDefault();
+
+            const {x, y} = getPos(e);
+
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.lineWidth = 50; 
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            
+            // เตรียมเส้นสำหรับจุดถัดไป
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+
+            markGrid(x, y);
+        }
+
+        function markGrid(x, y) {
+            const col = Math.floor(x / gridSize);
+            const row = Math.floor(y / gridSize);
+            const range = 2; 
+            for (let r = row - range; r <= row + range; r++) {
+                for (let c = col - range; c <= col + range; c++) {
+                    if (r >= 0 && r < rows && c >= 0 && c < cols) {
+                        const index = r * cols + c;
+                        if (!grid[index]) {
+                            grid[index] = true;
+                            scratchedCells++;
+                        }
+                    }
+                }
+            }
+        }
+
+        function checkProgress() {
+            if (isRevealed) return;
+            const percent = (scratchedCells / totalCells) * 100;
+            if (percent > 65) { 
+                revealAll();
+            } else if (percent > 30) {
+                instruction.innerText = "ขูดอีก อีกนิดนึง...";
+            }
+        }
+
+        function revealAll() {
+            isRevealed = true;
+            canvas.style.transition = 'opacity 0.8s ease-out';
+            canvas.style.opacity = '0';
+            imgElement.classList.add('clear');
+            instruction.innerText = "รักหนูนะคะ 💕";
+            instruction.classList.remove('pulse-text');
+            instruction.classList.add('text-pink-600', 'font-bold', 'text-xl');
+            finalMessage.classList.add('show');
+            
+            setTimeout(() => {
+                finalMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 800);
+
+            createHearts();
+            setTimeout(() => {
+                canvas.remove();
+            }, 1000);
+        }
+
+        function createHearts() {
+            const heartInterval = setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('floating-heart');
+                heart.innerHTML = '💕';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 5000);
+            }, 150);
+            setTimeout(() => clearInterval(heartInterval), 10000);
+        }
+
+
+
+        // Passcode Logic
+        function checkPasscode() {
+            const input = document.getElementById('passcodeInput');
+            const errorMsg = document.getElementById('errorMsg');
+            const overlay = document.getElementById('passcodeOverlay');
+            
+            if (input.value === '123456') {
+                // Correct Password
+                overlay.style.opacity = '0';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    initCanvas(); // Start the scratch card logic only after unlock
+                }, 500);
+            } else {
+                // Wrong Password
+                errorMsg.classList.remove('hidden');
+                input.value = '';
+                input.classList.add('shake');
+                setTimeout(() => input.classList.remove('shake'), 500);
+                input.focus();
+            }
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('passcodeInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkPasscode();
+            }
+        });
+
+        // Auto-submit when 6 digits are entered
+        document.getElementById('passcodeInput').addEventListener('input', function(e) {
+            if (this.value.length === 6) {
+                checkPasscode();
+            }
+        });
+
+        // window.onload = initCanvas; // Removed auto-init
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseleave', stopDrawing);
+
+        canvas.addEventListener('touchstart', startDrawing, { passive: false });
+        canvas.addEventListener('touchmove', draw, { passive: false });
+        canvas.addEventListener('touchend', stopDrawing);
+
+    </script>
+</body>
+</html>
